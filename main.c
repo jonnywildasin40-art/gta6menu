@@ -14,6 +14,8 @@
 #ifdef PS5_BUILD
 typedef struct { char unused[45]; char message[3075]; } notify_t;
 int sceKernelSendNotificationRequest(int, notify_t *, size_t, int);
+int sceUserServiceInitialize(void *);
+int sceSystemServiceLaunchWebBrowser(const char *, void *);
 #endif
 
 static void notify(const char *text) {
@@ -24,6 +26,14 @@ static void notify(const char *text) {
   sceKernelSendNotificationRequest(0, &n, sizeof n, 0);
 #endif
   puts(text);
+}
+
+static void open_browser(void) {
+#ifdef PS5_BUILD
+  sceUserServiceInitialize(0);
+  if (sceSystemServiceLaunchWebBrowser("http://127.0.0.1:8080/", 0) != 0)
+    notify("GTA6 menu: could not open the PS5 browser");
+#endif
 }
 
 static void send_all(int fd, const void *buf, size_t len) {
@@ -46,10 +56,13 @@ int main(void) {
   a.sin_port = htons(PORT);
   setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof yes);
   if (s < 0 || bind(s, (struct sockaddr *)&a, sizeof a) || listen(s, 8)) {
-    notify("GTA6 menu: could not open port 8080");
-    return 1;
+    /* Usually an earlier copy is still running, so just show it. */
+    notify("GTA6 menu: port 8080 is in use, opening it");
+    open_browser();
+    return 0;
   }
   notify("GTA6 menu running: open http://<PS5 IP>:8080");
+  open_browser();
 
   for (;;) {
     int c = accept(s, NULL, NULL);
