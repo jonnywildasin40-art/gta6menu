@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTA6 Ultimate — Menu Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#19171f;--line:#39313f;--purple:#a44bea;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 15%,#332044 0,transparent 35%),linear-gradient(135deg,#0c0c11,#17131c);font:15px/1.45 system-ui,Segoe UI,sans-serif;color:#f7f3fa;display:grid;place-items:center;padding:24px}
+.menu{width:min(760px,100%);background:rgba(16,16,20,.96);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 24px 80px #0009}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1{margin:0;color:#d9a5ff;font-size:clamp(24px,5vw,36px);letter-spacing:1px}small,.sub{color:var(--muted)}.pill{border:1px solid #4b9b6a;color:#9be4b0;border-radius:30px;padding:5px 11px;font-size:12px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #51465c;background:#211d27;border-radius:10px;padding:11px 13px;transition:.15s}
+button:hover{border-color:#d9a5ff;transform:translateY(-1px)}button.active{background:var(--purple);border-color:var(--purple);color:white}
+h2{font-size:15px;letter-spacing:1.2px;margin:22px 0 12px;color:#e4c5fa}
+.options{display:grid;gap:9px}.option{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);border:1px solid #302a36;padding:13px 14px;border-radius:10px}
+input{accent-color:var(--purple);width:19px;height:19px}.locations{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:15px;color:var(--muted);font-size:13px}
+#status{color:#d9a5ff}@media(max-width:480px){.menu{padding:16px}nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="menu">
+<header><div><h1>GTA6 ULTIMATE</h1><div class="sub">STORY MODE · MENU PROTOTYPE</div></div><span class="pill">DEMO V1.0</span></header>
+<nav id="tabs"></nav>
+<section><h2 id="heading">PLAYER OPTIONS</h2><div id="content" class="options"></div></section>
+<footer><span id="status">Ready</span><span>Standalone browser prototype</span></footer>
+</main>
+<script>
+const tabs=["Player","Vehicles","Teleport","World","Visuals","Settings"];
+const options={
+ Player:[["God Mode (demo)",false],["Unlimited Stamina (demo)",true]],
+ Vehicles:[["Traffic Settings (demo)",false],["Vehicle Preview (demo)",false]],
+ World:[["Weather Controls (demo)",false],["Time of Day (demo)",false]],
+ Visuals:[["Enhanced Radar (demo)",true],["HUD Preview (demo)",false]]
+};
+let current="Player",state={};
+function render(){
+ document.querySelector("#heading").textContent=current.toUpperCase()+" OPTIONS";
+ document.querySelector("#tabs").innerHTML=tabs.map(t=>`<button class="${t===current?"active":""}" data-tab="${t}">${t}</button>`).join("");
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{current=b.dataset.tab;render()});
+ const c=document.querySelector("#content");c.innerHTML="";
+ if(options[current]){
+  options[current].forEach(([name,initial])=>{
+   const key=current+name;if(!(key in state))state[key]=initial;
+   const row=document.createElement("label");row.className="option";
+   const span=document.createElement("span");span.textContent=name;
+   const input=document.createElement("input");input.type="checkbox";input.checked=state[key];
+   input.onchange=()=>{state[key]=input.checked;status("Updated: "+name)};
+   row.append(span,input);c.append(row);
+  });
+ }else if(current==="Teleport"){
+  ["City Center","Beach","Airport","Mountains"].forEach(place=>{
+   const b=document.createElement("button");b.textContent=place;b.onclick=()=>status("Selected location: "+place+" (demo only)");c.append(b);
+  });
+ }else{
+  const b=document.createElement("button");b.textContent="Reset demo settings";b.onclick=()=>{state={};status("Demo settings reset");render()};c.append(b);
+  const p=document.createElement("p");p.className="sub";p.textContent="This prototype only changes its own on-screen settings.";c.append(p);
+ }
+}
+function status(s){document.querySelector("#status").textContent=s}
+render();
+</script>
+</body></html>
